@@ -3,6 +3,8 @@ use std::error::Error;
 use std::fs;
 use std::process;
 
+use minigrep::search;
+
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -19,8 +21,11 @@ fn main() {
 
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let file_content = fs::read_to_string(&config.target_file)?;
+    let lines = search(&config.query, &file_content);
 
-    dbg!(&config.query, &config.target_file, file_content);
+    for line in &lines {
+        println!("{line}");
+    }
 
     Ok(())
 }
