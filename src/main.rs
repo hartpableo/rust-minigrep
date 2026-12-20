@@ -1,15 +1,28 @@
 use std::env;
+use std::error::Error;
 use std::fs;
+use std::process;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    let config = parse_config(&args);
+    let config = Config::build(&args).unwrap_or_else(|err: &str| {
+        println!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
 
-    let file_content = fs::read_to_string(&config.target_file)
-        .expect("Target file should be readable.");
+    if let Err(e) = run(config) {
+        println!("Application error: {e}");
+        process::exit(1);
+    }
+}
+
+fn run(config: Config) -> Result<(), Box<dyn Error>> {
+    let file_content = fs::read_to_string(&config.target_file)?;
 
     dbg!(&config.query, &config.target_file, file_content);
+
+    Ok(())
 }
 
 struct Config {
@@ -17,12 +30,18 @@ struct Config {
     query: String,
 }
 
-fn parse_config(args: &[String]) -> Config {
-    let target_file = &args[1];
-    let query = &args[2];
+impl Config {
+    fn build(args: &[String]) -> Result<Config, &'static str> {
+        if args.len() < 3 {
+            return Err("Not enough arguments");
+        }
 
-    Config { 
-        target_file: target_file.clone(), 
-        query: query.clone() 
+        let target_file = &args[1];
+        let query = &args[2];
+
+        Ok(Config {
+            target_file: target_file.clone(),
+            query: query.clone(),
+        })
     }
 }
