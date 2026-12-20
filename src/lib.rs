@@ -17,10 +17,19 @@ mod tests {
     #[test]
     fn one_result() {
         let contents = "\
-            Rust:
-            safe, fast, productive.
-            Pick three.";
+Rust:
+safe, fast, productive.
+Pick three.";
 
         assert_eq!(vec!["safe, fast, productive."], search("duct", contents));
+    }
+
+    #[test]
+    fn no_result() {
+        let contents = "\
+Rust:
+safe, fast, productive.
+Pick three.";
+        assert_eq!(Vec::<&str>::new(), search("dog", contents));
     }
 }
